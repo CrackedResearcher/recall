@@ -1,4 +1,5 @@
 import AppKit
+import ServiceManagement
 import SwiftUI
 
 @MainActor final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
@@ -25,6 +26,7 @@ import SwiftUI
         ModelStore.shared.onInstalled = { [weak self] in self?.library.modelInstalled() }
         library.start()
 
+        startAtLoginOnce()
         if Env.testHome == nil, !Prefs.store.bool(forKey: "welcomed") {
             Prefs.store.set(true, forKey: "welcomed")
             if !ModelStore.shared.installed { showSettings() }
@@ -34,6 +36,13 @@ import SwiftUI
             Check.run(library, controller, out: CommandLine.arguments[i + 1]) { [weak self] in self?.showSettings() }
         }
         if CommandLine.arguments.contains("--open") { controller.open(keys: true, on: nil) }
+    }
+
+    /// Runs once, so turning it off in Settings sticks. A copy outside Applications may be moved or deleted.
+    private func startAtLoginOnce() {
+        guard Env.testHome == nil, !Prefs.store.bool(forKey: "loginSet"), Bundle.main.bundlePath.contains("/Applications/") else { return }
+        try? SMAppService.mainApp.register()
+        if SMAppService.mainApp.status == .enabled { Prefs.store.set(true, forKey: "loginSet") }
     }
 
     func applicationWillTerminate(_ n: Notification) { library.saveNow() }

@@ -27,4 +27,4 @@ open /Applications/Recall.app
 
 On first launch, click **Download** in Settings to get the AI model (322 MB). You only do this once. After that, every new screenshot is named automatically.
 
-Turn on **Open Recall at login** there too, so it keeps working after a restart.
+Recall starts by itself when you log in. You can turn that off in Settings.
