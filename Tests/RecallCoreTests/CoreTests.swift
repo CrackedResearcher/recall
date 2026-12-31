@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import TuckCore
+@testable import RecallCore
 
 private let utc: Calendar = { var c = Calendar(identifier: .gregorian); c.timeZone = TimeZone(identifier: "UTC")!; return c }()
 private let now = utc.date(from: DateComponents(year: 2027, month: 1, day: 15, hour: 12))!

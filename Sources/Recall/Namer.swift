@@ -1,7 +1,7 @@
 import CryptoKit
 import Foundation
 import Observation
-import TuckCore
+import RecallCore
 
 struct ModelFile { let name, url, sha: String; let bytes: Int64 }
 
@@ -19,7 +19,6 @@ enum Model {
     }
 }
 
-/// Downloads the model once, checks it is the exact file expected, and only then puts it in place.
 @MainActor @Observable final class ModelStore: NSObject {
     static let shared = ModelStore()
     var installed = Model.installed
@@ -84,7 +83,6 @@ enum Model {
     }
 }
 
-/// Runs the model only while there is something to name, then frees its memory.
 actor Namer {
     static let shared = Namer()
     private var process: Process?
@@ -94,7 +92,7 @@ actor Namer {
     private var idle: Task<Void, Never>?
 
     static var runner: URL? {
-        let u = ProcessInfo.processInfo.environment["TUCK_RUNNER"].map { URL(fileURLWithPath: $0) }
+        let u = ProcessInfo.processInfo.environment["RECALL_RUNNER"].map { URL(fileURLWithPath: $0) }
             ?? Bundle.main.bundleURL.appending(path: "Contents/Helpers/llama/llama-server")
         return FileManager.default.isExecutableFile(atPath: u.path) ? u : nil
     }
@@ -141,7 +139,7 @@ actor Namer {
         guard let runner = Self.runner else { return false }
         port = Int.random(in: 49200...64000)
         let p = Process(), pipe = Pipe()
-        // The shell waits on our pipe, so the model also stops if Tuck crashes.
+        // The shell waits on our pipe, so the model also stops if Recall crashes.
         p.executableURL = URL(fileURLWithPath: "/bin/sh")
         p.arguments = ["-c", "\"$0\" \"$@\" & m=$!; cat >/dev/null; kill $m", runner.path,
                        "-m", Model.path(Model.main).path, "--mmproj", Model.path(Model.vision).path,

@@ -1,6 +1,6 @@
 import CoreServices
 import Foundation
-import TuckCore
+import RecallCore
 
 enum Scanner {
     static let types: Set<String> = ["png", "jpg", "jpeg", "heic", "tiff"]
@@ -21,7 +21,7 @@ enum Scanner {
             var st = stat()
             guard stat(u.path, &st) == 0 else { continue }
             let id = "\(st.st_ino)-\(st.st_birthtimespec.tv_sec)"
-            // A shot Tuck already knows stays, even after a rename removes the usual name.
+            // A shot Recall already knows stays, even after a rename removes the usual name.
             guard !onlyScreenshots || known.contains(id) || isScreenshot(u) else { continue }
             let born = v.creationDate ?? Date(timeIntervalSince1970: Double(st.st_birthtimespec.tv_sec))
             out.append(Shot(id: id, path: u.path, date: born, folder: folder))
@@ -36,7 +36,6 @@ enum Scanner {
     }
 }
 
-/// Wakes only when macOS reports a change in one of the folders.
 final class FolderWatcher {
     private var stream: FSEventStreamRef?
     private let onChange: () -> Void

@@ -1,6 +1,6 @@
 import AppKit
 import Observation
-import TuckCore
+import RecallCore
 
 @MainActor @Observable final class Library {
     enum Filter: Hashable { case all, mine, folder(String) }
@@ -30,7 +30,7 @@ import TuckCore
     @ObservationIgnored private var toastTimer: Task<Void, Never>?
     @ObservationIgnored private var scanning = false
     @ObservationIgnored private var scanAgain = false
-    /// Goes up whenever Tuck moves a file itself, so a scan that began before that is thrown away.
+    /// Goes up whenever Recall moves a file itself, so a scan that began before that is thrown away.
     @ObservationIgnored private var moves = 0
     @ObservationIgnored private var tries: [String: Int] = [:]
     @ObservationIgnored private let file = Env.support.appending(path: "shots.json")
@@ -42,8 +42,6 @@ import TuckCore
     var olderToRename: [Shot] { shots.filter { $0.folder == captureFolder && $0.named && $0.title != nil && $0.originalName == nil && !$0.used && Naming.isDefaultName($0.stem) } }
 
     func shot(_ id: String) -> Shot? { shots.first { $0.id == id } }
-
-    // MARK: Loading
 
     func start() {
         if let d = try? Data(contentsOf: file), let saved = try? JSONDecoder().decode([Shot].self, from: d) {
@@ -155,15 +153,12 @@ import TuckCore
         save()
     }
 
-    // MARK: Reading and naming, one at a time, newest first
-
     func work() {
         guard worker == nil else { return }
         worker = Task(priority: .utility) {
             while let next = nextJob() {
                 working = shots.count { needsReading($0) || needsName($0) }
                 await process(next)
-                // Go easy on a hot or battery-saving Mac.
                 let hot = ProcessInfo.processInfo.thermalState.rawValue >= ProcessInfo.ThermalState.serious.rawValue
                 if hot || ProcessInfo.processInfo.isLowPowerModeEnabled { try? await Task.sleep(for: .seconds(hot ? 3 : 0.3)) }
             }
@@ -204,8 +199,6 @@ import TuckCore
         tries = [:]
         work()
     }
-
-    // MARK: Actions
 
     @discardableResult private func rename(_ s: Shot) -> Bool {
         guard let title = s.title else { return false }

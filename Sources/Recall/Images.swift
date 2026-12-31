@@ -19,7 +19,7 @@ enum Images {
 
     struct Reading { let text: String, headlines: [String] }
 
-    /// Reads the text with macOS's own reader. Nil means the file could not be opened.
+    /// Nil means the file could not be opened.
     static func read(_ url: URL) -> Reading? {
         guard let s = CGImageSourceCreateWithURL(url as CFURL, nil), let image = CGImageSourceCreateImageAtIndex(s, 0, nil) else { return nil }
         let r = VNRecognizeTextRequest()
@@ -31,7 +31,6 @@ enum Images {
     }
 }
 
-/// Small previews, kept on disk so the shelf never decodes full-size files while scrolling.
 final class Thumbs: @unchecked Sendable {
     static let shared = Thumbs()
     private let cache = NSCache<NSString, CGImage>()

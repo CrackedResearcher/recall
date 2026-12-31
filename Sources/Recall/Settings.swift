@@ -1,6 +1,6 @@
 import ServiceManagement
 import SwiftUI
-import TuckCore
+import RecallCore
 
 struct SettingsView: View {
     let library: Library
@@ -31,7 +31,7 @@ struct SettingsView: View {
                 }
                 Toggle(isOn: $rename) {
                     Text("Rename new screenshot files")
-                    Text("Off: smart names only show inside Tuck.")
+                    Text("Off: smart names only show inside Recall.")
                 }
                 if !library.olderToRename.isEmpty {
                     LabeledContent("Older screenshots") {
@@ -42,7 +42,7 @@ struct SettingsView: View {
             Section("Opening") {
                 Picker("Shortcut", selection: $shortcut) { ForEach(Prefs.shortcuts.indices, id: \.self) { Text(Prefs.shortcuts[$0].label).tag($0) } }
                 Toggle("Open from the right edge of the screen", isOn: $edge)
-                Toggle("Open Tuck at login", isOn: Binding(get: { login }, set: setLogin))
+                Toggle("Open Recall at login", isOn: Binding(get: { login }, set: setLogin))
                 if let problem { Text(problem).foregroundStyle(.red) }
             }
             Section("Folders") {
@@ -59,7 +59,7 @@ struct SettingsView: View {
         .onChange(of: shortcut) { problem = changed() ? nil : "Another app already uses that shortcut." }
         .confirmationDialog("Rename \(library.olderToRename.count) older screenshot files?", isPresented: $askOlder) {
             Button("Rename") { library.renameOlder() }
-        } message: { Text("You can restore any original name by right-clicking a screenshot in Tuck.") }
+        } message: { Text("You can restore any original name by right-clicking a screenshot in Recall.") }
     }
 
     private func set(_ f: [String]) { folders = f; Prefs.extraFolders = f; library.filter = .all; library.watch() }

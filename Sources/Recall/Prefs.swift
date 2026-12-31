@@ -1,18 +1,18 @@
 import AppKit
 import Carbon.HIToolbox
 
-/// TUCK_HOME and TUCK_SHOTS point the app at a throwaway folder, so checks never touch real screenshots or settings.
+/// RECALL_HOME and RECALL_SHOTS point the app at a throwaway folder, so checks never touch real screenshots or settings.
 enum Env {
-    static let testHome = ProcessInfo.processInfo.environment["TUCK_HOME"]
-    static let testShots = ProcessInfo.processInfo.environment["TUCK_SHOTS"]
+    static let testHome = ProcessInfo.processInfo.environment["RECALL_HOME"]
+    static let testShots = ProcessInfo.processInfo.environment["RECALL_SHOTS"]
 
-    static let pasteboard = testHome == nil ? NSPasteboard.general : NSPasteboard(name: .init("tuck-check"))
+    static let pasteboard = testHome == nil ? NSPasteboard.general : NSPasteboard(name: .init("recall-check"))
 
     static let support: URL = folder(testHome.map { URL(fileURLWithPath: $0) }
-        ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appending(path: "Tuck"))
+        ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appending(path: "Recall"))
     static let thumbs: URL = folder(testHome != nil ? support.appending(path: "Thumbs")
-        : FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0].appending(path: "Tuck"))
-    static let models: URL = folder(ProcessInfo.processInfo.environment["TUCK_MODELS"].map { URL(fileURLWithPath: $0) } ?? support.appending(path: "Models"))
+        : FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0].appending(path: "Recall"))
+    static let models: URL = folder(ProcessInfo.processInfo.environment["RECALL_MODELS"].map { URL(fileURLWithPath: $0) } ?? support.appending(path: "Models"))
 
     private static func folder(_ u: URL) -> URL {
         try? FileManager.default.createDirectory(at: u, withIntermediateDirectories: true)
@@ -21,10 +21,10 @@ enum Env {
 }
 
 enum Prefs {
-    static let store: UserDefaults = Env.testHome == nil ? .standard : UserDefaults(suiteName: "tuck-check")!
+    static let store: UserDefaults = Env.testHome == nil ? .standard : UserDefaults(suiteName: "recall-check")!
 
     static func setUp() {
-        if Env.testHome != nil { store.removePersistentDomain(forName: "tuck-check") }
+        if Env.testHome != nil { store.removePersistentDomain(forName: "recall-check") }
         let claude = NSHomeDirectory() + "/claude-shots"
         let extras = Env.testHome == nil && FileManager.default.fileExists(atPath: claude) ? [claude] : []
         store.register(defaults: ["edge": true, "rename": true, "shortcut": 0, "extraFolders": extras])
@@ -39,7 +39,6 @@ enum Prefs {
         set { store.set(newValue, forKey: "extraFolders") }
     }
 
-    /// Where macOS saves screenshots.
     static var captureFolder: String {
         if let t = Env.testShots { return t }
         let set = UserDefaults(suiteName: "com.apple.screencapture")?.string(forKey: "location")
@@ -56,7 +55,6 @@ enum Prefs {
     static var shortcut: Shortcut { shortcuts[min(max(store.integer(forKey: "shortcut"), 0), shortcuts.count - 1)] }
 }
 
-/// One global shortcut. Needs no permission.
 final class HotKey {
     var onPress: (() -> Void)?
     private var ref: EventHotKeyRef?
@@ -72,6 +70,6 @@ final class HotKey {
     @discardableResult func register(_ s: Prefs.Shortcut) -> Bool {
         if let ref { UnregisterEventHotKey(ref) }
         ref = nil
-        return RegisterEventHotKey(UInt32(s.code), UInt32(s.mods), EventHotKeyID(signature: 0x5455_434B, id: 1), GetApplicationEventTarget(), 0, &ref) == noErr
+        return RegisterEventHotKey(UInt32(s.code), UInt32(s.mods), EventHotKeyID(signature: 0x5243_4C4C, id: 1), GetApplicationEventTarget(), 0, &ref) == noErr
     }
 }

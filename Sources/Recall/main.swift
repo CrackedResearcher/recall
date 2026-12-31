@@ -17,7 +17,7 @@ import SwiftUI
         hotKey.register(Prefs.shortcut)
 
         status = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
-        status.button?.image = NSImage(systemSymbolName: "rectangle.righthalf.inset.filled", accessibilityDescription: "Tuck")
+        status.button?.image = NSImage(systemSymbolName: "rectangle.righthalf.inset.filled", accessibilityDescription: "Recall")
         status.button?.target = self
         status.button?.action = #selector(clicked)
         status.button?.sendAction(on: [.leftMouseUp, .rightMouseUp])
@@ -43,10 +43,10 @@ import SwiftUI
     @objc private func clicked() {
         guard NSApp.currentEvent?.type == .rightMouseUp || NSApp.currentEvent?.modifierFlags.contains(.control) == true else { return controller.toggle() }
         let m = NSMenu()
-        m.addItem(ActionItem("Open Tuck  \(Prefs.shortcut.label)") { [weak self] in self?.controller.open(keys: true, on: nil) })
+        m.addItem(ActionItem("Open Recall  \(Prefs.shortcut.label)") { [weak self] in self?.controller.open(keys: true, on: nil) })
         m.addItem(ActionItem("Settings…") { [weak self] in self?.showSettings() })
         m.addItem(.separator())
-        m.addItem(ActionItem("Quit Tuck") { NSApp.terminate(nil) })
+        m.addItem(ActionItem("Quit Recall") { NSApp.terminate(nil) })
         m.delegate = self
         status.menu = m
         status.button?.performClick(nil)
@@ -60,7 +60,7 @@ import SwiftUI
                 self?.controller.placeGrips()
                 return self?.hotKey.register(Prefs.shortcut) ?? true
             }))
-            w.title = "Tuck Settings"
+            w.title = "Recall Settings"
             w.styleMask = [.titled, .closable]
             w.isReleasedWhenClosed = false
             w.center()

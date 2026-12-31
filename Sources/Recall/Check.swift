@@ -1,11 +1,11 @@
 import AppKit
-import TuckCore
+import RecallCore
 
 /// `--check <folder>` walks through the main actions on throwaway files and saves what each step looks like.
-/// It draws Tuck's own windows only, so it needs no screen recording access.
+/// It draws Recall's own windows only, so it needs no screen recording access.
 @MainActor enum Check {
     static func run(_ library: Library, _ c: Controller, out: String, settings: @escaping () -> Void) {
-        guard Env.testHome != nil, Env.testShots != nil else { fatalError("--check needs TUCK_HOME and TUCK_SHOTS") }
+        guard Env.testHome != nil, Env.testShots != nil else { fatalError("--check needs RECALL_HOME and RECALL_SHOTS") }
         Task {
             var failed = 0
             func expect(_ what: String, _ ok: Bool) { print(ok ? "ok   " : "FAIL ", what); if !ok { failed += 1 } }

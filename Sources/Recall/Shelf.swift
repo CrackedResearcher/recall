@@ -1,9 +1,9 @@
 import AppKit
 import SwiftUI
-import TuckCore
+import RecallCore
 
 @MainActor @Observable final class ShelfState {
-    /// 0 is tucked away, 1 is fully out.
+    /// 0 is hidden, 1 is fully out.
     var reveal = 0.0
     var editing: String?
     var focus = 0
@@ -116,7 +116,7 @@ struct ShelfView: View {
             Spacer()
             if library.blocked {
                 Image(systemName: "folder.badge.questionmark").font(.system(size: 30)).foregroundStyle(.secondary)
-                Text("Tuck can't see your screenshots").font(.headline)
+                Text("Recall can't see your screenshots").font(.headline)
                 Text("Allow access to the folder where macOS saves them.").foregroundStyle(.secondary)
                 Button("Open Privacy settings") { NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_FilesAndFolders")!) }
                     .buttonStyle(.glassProminent).padding(.top, 6)
@@ -246,7 +246,6 @@ struct Card: View {
     }
 }
 
-/// Handles clicks, the right-click menu and dragging real files out to other apps.
 struct DragSurface: NSViewRepresentable {
     let shot: Shot
     let library: Library

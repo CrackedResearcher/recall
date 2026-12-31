@@ -2,12 +2,12 @@
 import PackageDescription
 
 let package = Package(
-    name: "Tuck",
+    name: "Recall",
     platforms: [.macOS(.v26)],
     targets: [
-        .target(name: "TuckCore"),
-        .executableTarget(name: "Tuck", dependencies: ["TuckCore"]),
-        .testTarget(name: "TuckCoreTests", dependencies: ["TuckCore"]),
+        .target(name: "RecallCore"),
+        .executableTarget(name: "Recall", dependencies: ["RecallCore"]),
+        .testTarget(name: "RecallCoreTests", dependencies: ["RecallCore"]),
     ],
     swiftLanguageModes: [.v5]
 )

@@ -1,7 +1,7 @@
 import AppKit
 import Carbon.HIToolbox
 import SwiftUI
-import TuckCore
+import RecallCore
 
 /// Takes keys without pulling you out of the app you are working in.
 final class FloatingPanel: NSPanel {
@@ -54,8 +54,6 @@ final class FirstClickHost<V: View>: NSHostingView<V> {
         placeGrips()
     }
 
-    // MARK: Edge handle
-
     func placeGrips() {
         grips.forEach { $0.orderOut(nil) }
         grips = Prefs.edge ? NSScreen.screens.map { Grip($0, self) } : []
@@ -68,8 +66,6 @@ final class FirstClickHost<V: View>: NSHostingView<V> {
     }
 
     func letGo(open: Bool) { if open { finishOpening(keys: false) } else { close() } }
-
-    // MARK: Opening and closing
 
     func toggle() { isOpen ? close() : open(keys: true, on: nil) }
 
@@ -95,7 +91,6 @@ final class FirstClickHost<V: View>: NSHostingView<V> {
         withAnimation(.spring(response: 0.32, dampingFraction: 0.86)) { state.reveal = 1 }
         if keys { takeKeys() }
         outsideSince = nil
-        // This only ticks while the shelf is open.
         leaveTimer?.invalidate()
         leaveTimer = Timer.scheduledTimer(withTimeInterval: 0.15, repeats: true) { [weak self] _ in MainActor.assumeIsolated { self?.checkLeave() } }
         if clickMonitor == nil {
@@ -153,8 +148,6 @@ final class FirstClickHost<V: View>: NSHostingView<V> {
         }
     }
 
-    // MARK: Preview
-
     func showPreview() { setPreview(true) }
 
     private func setPreview(_ on: Bool) {
@@ -169,8 +162,6 @@ final class FirstClickHost<V: View>: NSHostingView<V> {
         withAnimation(.spring(response: 0.28, dampingFraction: 0.9)) { state.preview = on }
         if !on { Task { try? await Task.sleep(for: .milliseconds(280)); if !state.preview { preview.orderOut(nil) } } }
     }
-
-    // MARK: Keyboard
 
     private func handle(_ e: NSEvent) -> Bool {
         let mods = e.modifierFlags.intersection([.command, .shift, .option, .control]), code = Int(e.keyCode)
@@ -207,7 +198,6 @@ final class FirstClickHost<V: View>: NSHostingView<V> {
     }
 }
 
-/// A slim pill on the screen edge. Push into it to open, or drag it out by hand.
 final class Grip: NSPanel {
     private let pill = CALayer()
     private unowned let owner: Controller
@@ -234,7 +224,7 @@ final class Grip: NSPanel {
         pill.borderColor = NSColor(white: 1, alpha: 0.35).cgColor; pill.borderWidth = 0.5
         v.layer?.addSublayer(pill)
         v.addTrackingArea(NSTrackingArea(rect: .zero, options: [.mouseEnteredAndExited, .activeAlways, .inVisibleRect], owner: v))
-        v.setAccessibilityElement(true); v.setAccessibilityRole(.button); v.setAccessibilityLabel("Open Tuck")
+        v.setAccessibilityElement(true); v.setAccessibilityRole(.button); v.setAccessibilityLabel("Open Recall")
         contentView = v
     }
 

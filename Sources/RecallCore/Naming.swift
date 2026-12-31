@@ -10,7 +10,6 @@ public enum Naming {
         return s.prefix(1).uppercased() + s.dropFirst()
     }
 
-    /// Turns raw model output into a short title, or nil when there is nothing worth keeping.
     public static func clean(_ raw: String) -> String? {
         var s = raw
         if let end = s.range(of: "</think>", options: .backwards), !s[end.upperBound...].trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
